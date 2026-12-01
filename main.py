@@ -1,4 +1,3 @@
-#v2 gen
 import json,os,urllib.request as u
 E=os.getenv("MAKEFUN_ENV_URL")
 M=100000;W=M-1000;C=1<<42
@@ -65,7 +64,7 @@ def s(b,w,k,sd,q,dp,al,be,pl):
   if x==tm:return 1<<28
   c=x>>10&0xFFFFFFFF
   if c:return (c.bit_count()*4+(c&k).bit_count()*2)*1e3+(500 if x>>42 else 0)
-  if x==K[pl*2] or x==K[pl*2+1]:return 2e4
+  if x>>42 or x==K[pl*2] or x==K[pl*2+1]:return 2e4
   return 0
  mv.sort(key=sc,reverse=True)
  a0=al;best=-M-1;bm=mv[0]
