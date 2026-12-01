@@ -99,16 +99,16 @@ def r(b,w,k,sd,q,legal):
  cap,dep=[(3e4,9),(2e4,8),(12e3,8),(8e3,7)][min(3,G[1]//2000000)]
  G[0]=0;G[2]=cap;order=moves[:];best=moves[0]
  for d in range(1,dep+1):
-  G[3]=0;al=-M-1;scored=[]
+  G[3]=0;al=-M-1;scored=[];bm=best
   for x in order:
    nb,nw,nk,cp,cr=a(b,w,k,sd,x)
    y=-s(nb,nw,nk,sd^1,0 if cp else q+1,d-1,-M-1,-al,1)
    if G[3]:break
    scored.append((y,x))
-   if y>al:al=y
+   if y>al:al=y;bm=x
   if G[3]:break
-  scored.sort(reverse=True);order=[x for _,x in scored];best=order[0]
-  if scored[0][0]>W:break
+  scored.sort(reverse=True);order=[x for _,x in scored];best=bm
+  if al>W:break
  G[1]+=G[0]
  return legal[moves.index(best)]
 def main():
