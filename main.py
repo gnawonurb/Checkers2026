@@ -1,3 +1,4 @@
+#v2 gen
 import json,os,urllib.request as u
 E=os.getenv("MAKEFUN_ENV_URL")
 M=100000;W=M-1000;C=1<<42
