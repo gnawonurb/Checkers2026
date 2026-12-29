@@ -1,5 +1,5 @@
-import json,os,urllib.request as u
-E=os.getenv("MAKEFUN_ENV_URL")
+import json,os,sys,urllib.request as u
+E=os.getenv("CHECKERS_ENV_URL")
 M=100000;W=M-1000;C=1<<42
 G=[0]*4;D={}
 K=[0]*256
@@ -95,8 +95,9 @@ def r(b,w,k,sd,q,legal):
   cr=0
   if not k>>sqs[0]&1 and (sqs[-1]//28 or sqs[-1]<4):cr=C
   return sqs[0]|sqs[-1]<<5|cp<<10|cr
- moves=[pk(t) for t in legal]
+ moves=[t if isinstance(t,int) else pk(t) for t in legal]
  cap,dep=[(3e4,9),(2e4,8),(12e3,8),(8e3,7)][min(3,G[1]//2000000)]
+ cap=int(os.getenv("CHECKERS_NODES") or cap)
  G[0]=0;G[2]=cap;order=moves[:];best=moves[0]
  for d in range(1,dep+1):
   G[3]=0;al=-M-1;scored=[];bm=best
@@ -122,4 +123,34 @@ def main():
    z=p("/move",{"game":gg["game"],"move":mv})
    if z is None:p("/resign",{"game":gg["game"]});break
    gg=z
-E and main()
+def _sq(sq):
+ return chr(97+(sq&3)*2+((sq>>2)&1))+str((sq>>2)+1)
+def _board(b,w,k):
+ rows=[]
+ for r in range(7,-1,-1):
+  row=[]
+  for f in range(8):
+   if f%2!=r%2:row.append(' ');continue
+   sq=r*4+(f>>1);ch='.'
+   if b>>sq&1:ch='B' if k>>sq&1 else 'b'
+   elif w>>sq&1:ch='W' if k>>sq&1 else 'w'
+   row.append(ch)
+  rows.append(' '.join(row))
+ return '\n'.join(rows)
+def selfplay():
+ b=(1<<12)-1;w=((1<<12)-1)<<20;k=0;sd=0;q=0;moves=[]
+ while q<40 and len(moves)<300:
+  legal=g(b,w,k,sd,False)
+  if not legal:break
+  x=r(b,w,k,sd,q,legal)
+  b,w,k,cp,cr=a(b,w,k,sd,x)
+  moves.append(_sq(x&31)+('x' if cp else '-')+_sq(x>>5&31))
+  q=0 if cp else q+1;sd^=1
+ print(' '.join(moves));print(_board(b,w,k))
+ if q>=40:print('Draw (40 quiet moves).')
+ elif not g(b,w,k,sd,False):print(('White' if sd==0 else 'Black')+' wins.')
+ else:print('Stopped at the move cap.')
+if __name__=="__main__":
+ if "--selfplay" in sys.argv:selfplay()
+ elif E:main()
+ else:print('Set CHECKERS_ENV_URL to an environment server, or run with --selfplay.')
